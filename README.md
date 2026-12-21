@@ -6,7 +6,7 @@ A customer segmentation and decision-support dashboard for a retail analytics po
 
 [Open SegmentIQ — Customer Intelligence](https://segmentiq-suraj-customer-analytics.cocoaaloha512.chatgpt.site)
 
-The hosted dashboard currently uses owner-only access. Use the local instructions below to try the application independently.
+The live dashboard is publicly accessible without signing in. Explore the synthetic demo data, change filters, and inspect customer segments directly in your browser.
 
 ## Quick start
 
