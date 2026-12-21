@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SegmentIQ | Customer Intelligence</title><meta name="description" content="Interactive customer segmentation and campaign analytics dashboard"><link rel="stylesheet" href="style.css"></head><body>
+<div class="layout"><aside class="sidebar">
+<div class="brand"><div class="brandmark"><i></i><i></i><i></i></div><div>Segment<span>IQ</span><small>CUSTOMER INTELLIGENCE</small></div></div>
+<div class="navigation"><div class="navlabel">WORKSPACE</div><button class="nav active" data-view="overview"><span>▥</span> Overview</button><button class="nav" data-view="segments"><span>◉</span> Segments</button><button class="nav" data-view="customers"><span>▤</span> Customer explorer</button><button class="nav" data-view="campaign"><span>◎</span> Campaign planner</button><div class="navlabel second">DATA & MODEL</div><button class="nav" data-view="data"><span>▱</span> Data studio</button><button class="nav" data-view="method"><span>◈</span> Methodology</button></div>
+<div class="sidefoot"><div class="avatar">SK</div><div><strong>Suraj Kumar</strong><small>Portfolio project</small></div></div>
+</aside><main>
+<header class="top"><div class="crumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="topactions"><span class="source-pill" id="sourcePill">Synthetic demo</span><button class="btn light" id="exportBtn">Export CSV</button><button class="btn primary" id="uploadBtn">Upload data</button></div></header>
+<div class="mainbody"><div id="notice" role="status" class="notice" hidden></div>
+<div class="headline"><div><h1 id="title">Customer overview</h1><p id="subtitle">Understand customer value, behavior and retention opportunities.</p></div><div class="currency"><label for="currency">Currency</label><select id="currency"><option value="INR">INR ₹</option><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option></select></div></div>
+<section class="filters"><div><label for="from">Start date</label><input type="date" id="from"></div><div><label for="to">End date</label><input type="date" id="to"></div><div><label for="region">Region</label><select id="region"></select></div><div><label for="model">Segmentation model</label><select id="model"><option value="rfm">RFM scoring</option><option value="kmeans">K-means clustering</option></select></div><div id="kWrap" hidden><label for="k">Clusters</label><select id="k"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div><button class="btn light reset" id="resetBtn">Reset</button></section>
+<div id="view"></div></div></main></div>
+<input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+<div class="modal" id="detailModal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal" aria-label="Close">×</button><div id="detailContent"></div></div></div>
+<script type="module" src="app.mjs"></script></body></html>
