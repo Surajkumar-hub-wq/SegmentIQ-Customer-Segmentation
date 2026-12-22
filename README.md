@@ -74,4 +74,7 @@ docker build -t segmentiq .
 docker run --rm -p 8501:8501 segmentiq
 ```
 
-The SQL file sql/advanced_kpis.sql runs against the SQLite warehouse. The Streamlit app still reads CSV directly; the warehouse is a separate CLI workflow. PostgreSQL, Airflow and native Power BI integration are not implemented. Synthetic data remains the default; use an anonymized real dataset for meaningful validation. New features require CI and live deployment verification.
+The SQL file sql/advanced_kpis.sql runs against the SQLite warehouse. The Streamlit app still reads CSV directly; the warehouse is a separate CLI workflow. Optional PostgreSQL loader, Airflow DAG and DAX measure definitions are included; runtime integration and native Power BI report are not verified. Synthetic data remains the default; use an anonymized real dataset for meaningful validation. New features require CI and live deployment verification.
+
+### PostgreSQL and orchestration
+Install requirements-warehouse.txt, set DATABASE_URL to your PostgreSQL connection string and run python -m warehouse.load_postgres data/sample_transactions.csv. The loader initializes a dimensional schema and uses atomic batch replay protection. Airflow 3 workers need the repository on PYTHONPATH, warehouse dependencies, DATABASE_URL and SEGMENTIQ_SOURCE configured. The DAG runs daily at 02:00 UTC. Power BI users can import the warehouse tables and apply bi/measures.dax; no PBIX file is supplied.
