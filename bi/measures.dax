@@ -1,0 +1,7 @@
+// Import fact_sales and dimensions from PostgreSQL; relate each dimension one-to-many.
+Gross Sales = SUM(fact_sales[amount])
+Customers = DISTINCTCOUNT(fact_sales[customer_id])
+Orders = COUNTROWS(SUMMARIZE(fact_sales, fact_sales[customer_id], fact_sales[order_id]))
+Average Order Value = DIVIDE([Gross Sales], [Orders])
+Repeat Customers = COUNTROWS(FILTER(VALUES(fact_sales[customer_id]), CALCULATE(DISTINCTCOUNT(fact_sales[order_id])) > 1))
+Repeat Rate = DIVIDE([Repeat Customers], [Customers])
