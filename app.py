@@ -2,6 +2,7 @@
 from pathlib import Path
 import pandas as pd
 import streamlit as st
+from advanced_analytics import cohorts, benchmark, predict
 from segmentation import validate, aggregate, rfm, cluster, summary, segment_summary, safe_csv
 
 st.set_page_config(page_title="SegmentIQ | Customer Intelligence", page_icon="📊", layout="wide")
@@ -23,7 +24,7 @@ def rupee(x):
 
 st.sidebar.title("SegmentIQ")
 st.sidebar.caption("CUSTOMER INTELLIGENCE")
-page=st.sidebar.radio("Workspace",["Overview","Segments","Customer explorer","Campaign planner","Data studio","Methodology"])
+page=st.sidebar.radio("Workspace",["Overview","Segments","Customer explorer","Campaign planner","Data studio","Retention","ML laboratory","Predictive analytics","Methodology"])
 uploaded=st.sidebar.file_uploader("Upload transactions (CSV)", type=["csv"], help="Use anonymized transaction data. See Data studio for schema.")
 st.sidebar.caption("Python · Pandas · scikit-learn · Streamlit")
 try:
@@ -146,13 +147,41 @@ elif page=="Data studio":
     st.download_button("Download sample CSV",DATA.read_bytes(),"sample_transactions.csv","text/csv")
     st.download_button("Export current segmentation",safe_csv(customers),"segmentiq_rfm.csv","text/csv")
 
+elif page=="Retention":
+    st.header("Monthly cohort retention")
+    st.caption("Cohorts use first observed purchase within the selected data, not necessarily first lifetime purchase.")
+    retention=cohorts(selected)
+    st.dataframe(retention.style.format("{:.1%}",na_rep="—"))
+    st.download_button("Export retention",safe_csv(retention.reset_index()),"retention.csv")
+elif page=="ML laboratory":
+    st.header("Clustering model comparison")
+    st.caption("Standardized log RFM; up to 2,000 sampled customers. DBSCAN silhouette excludes noise; compare coverage too.")
+    try:
+        scores,projection=benchmark(customers)
+        st.dataframe(scores,hide_index=True)
+        st.line_chart(scores[scores.model.str.startswith("KMeans")].set_index("model")["inertia"])
+        st.scatter_chart(projection,x="PC1",y="PC2",color="segment")
+    except ValueError as e:
+        st.warning(str(e))
+elif page=="Predictive analytics":
+    st.header("Future inactivity and gross sales")
+    st.caption("Temporal holdout; inactivity means no purchase in the next horizon, not permanent churn. Forecast is not lifetime value.")
+    horizon=st.selectbox("Forecast horizon (days)",[30,60,90])
+    if st.button("Train and evaluate models"):
+        try:
+            evaluation,forecast=predict(selected,horizon)
+            st.dataframe(pd.DataFrame([evaluation]),hide_index=True)
+            st.dataframe(forecast,hide_index=True)
+            st.download_button("Export predictions",safe_csv(forecast),"predictions.csv")
+        except ValueError as e:
+            st.warning(str(e))
 else:
     st.header("Segmentation methodology")
     st.markdown("""**RFM scoring:** Recency is days since last purchase as of the selected end date plus one day. Frequency counts distinct orders; Monetary sums positive sales. Tie-aware percentile scores range from 1 to 5. Six rules assign interpretable segments.
 
 **K-means:** Apply log1p to RFM metrics, standardize features and fit scikit-learn KMeans with fixed seed (42), 10 initializations and up to 100 iterations. Clusters are ordered by mean spend. Silhouette is an estimate using up to 1,000 sampled customers.
 
-**Limitations:** Results describe historical gross positive sales, not net revenue. Refunds and nonpositive values are excluded. Relative scores recalculate when filters change. Synthetic demo data is for illustration, not evidence of business impact. No trained churn or customer lifetime value forecast is provided.""")
+**Limitations:** Results describe historical gross positive sales, not net revenue. Refunds and nonpositive values are excluded. Relative scores recalculate when filters change. Synthetic demo data is for illustration, not evidence of business impact. The predictive analytics page estimates horizon-specific inactivity and gross sales, not permanent churn or lifetime value.""")
     if diagnostics:
         st.write({"effective_clusters":diagnostics.clusters,"iterations":diagnostics.iterations,"silhouette":diagnostics.silhouette})
 st.sidebar.caption("Portfolio project · Suraj Kumar")
