@@ -141,6 +141,30 @@ python -m unittest discover -s tests -v
 
 Tests cover sample reconciliation, data quality, distinct orders, RFM and K-means, CSV formula escaping, core dashboard navigation, cohort calculation and temporal feature/label separation. GitHub Actions runs the suite on pushes and pull requests. Review the test badge and [workflow history](https://github.com/Surajkumar-hub-wq/SegmentIQ-Customer-Segmentation/actions) for the latest status.
 
+### Reproducible temporal benchmark (synthetic sample)
+
+The repository's `predict()` function was executed locally against the 6,704 packaged transactions using pandas 2.2.3 and scikit-learn 1.8.0. Training and test snapshots are separated chronologically; the same fictional customers can appear in both. The simulated dataset ends on 24 December 2026 (a generated date, not a real event date).
+
+| Horizon | Holdout customers | ROC AUC | Average precision | Inactive prevalence | Revenue MAE (INR) | Median baseline MAE (INR) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 30 days | 1,197 | 0.848 | 0.964 | 82.7% | 739.38 | 440.17 |
+| 60 days | 1,182 | 0.799 | 0.861 | 59.1% | 1,392.69 | 1,695.00 |
+| 90 days | 1,156 | 0.685 | 0.669 | 41.8% | 2,251.33 | 2,781.87 |
+
+The 60- and 90-day revenue models improved on the median baseline on this holdout; the 30-day model did not. The high 30-day inactivity prevalence matters when interpreting average precision. These are point estimates on one synthetic dataset, not real-world effectiveness, causal lift or a production validation.
+
+Reproduce from the repository root:
+
+```python
+import pandas as pd
+from advanced_analytics import predict
+
+transactions = pd.read_csv("data/sample_transactions.csv", parse_dates=["date"])
+for horizon in (30, 60, 90):
+    metrics, _ = predict(transactions, horizon)
+    print(horizon, metrics)
+```
+
 ## Limitations and responsible use
 
 - Synthetic data demonstrates the workflow; it does not validate real-world business effectiveness.
