@@ -1,4 +1,4 @@
-# SegmentIQ — Python Customer Segmentation Dashboard
+# SegmentIQ 2.0 — Customer Intelligence & Predictive Analytics
 
 An end-to-end Python analytics project for customer segmentation and decision support. The current source uses **Python, Streamlit, Pandas, NumPy and scikit-learn**. No hand-written JavaScript or frontend build is required.
 
@@ -55,6 +55,23 @@ Deploy this repository on a Python-capable host, e.g. Streamlit Community Cloud.
 
 ## Data contract and limitations
 
-CSV requires customer_id, order_id, date and amount (or quantity + unit_price), with optional region and category. Positive sales only; returns/refunds are excluded. Frequency counts distinct orders for each customer and monetary is gross positive sales. All values are interpreted as INR; no FX conversion. Uploaded data is sent to the running Streamlit server for analysis; the app does not save uploads to a database. Use anonymized sample data, not confidential personal/customer information. K-means clusters are descriptive, not predicted churn or lifetime value. Campaign estimates use editable assumptions, not trained conversion models, and are not profit forecasts.
+CSV requires customer_id, order_id, date and amount (or quantity + unit_price), with optional region and category. Positive sales only; returns/refunds are excluded. Frequency counts distinct orders for each customer and monetary is gross positive sales. All values are interpreted as INR; no FX conversion. Uploaded data is sent to the running Streamlit server for analysis; the app does not save uploads to a database. Use anonymized sample data, not confidential personal/customer information. Clusters are descriptive. Predictive analytics separately estimates inactivity and future gross sales over a fixed horizon, not permanent churn or lifetime value. Campaign estimates use editable assumptions, not trained conversion models, and are not profit forecasts.
 
 Built as a portfolio project by Suraj Kumar.
+
+## Advanced analytics and engineering
+
+- Retention: monthly first-observed-purchase cohorts, with unobserved future cells left blank.
+- ML laboratory: K-means elbow diagnostics, hierarchical clustering, DBSCAN, silhouette, coverage and PCA projection.
+- Predictive analytics: random forest inactivity classification and gross-sales regression with chronological holdout, ROC AUC, average precision and MAE against a median baseline.
+- Batch warehouse: transactional SQLite ingestion, SHA-256 batch replay protection and indexed customer/date queries. Overlapping different files are not deduplicated; use disjoint batches.
+- Advanced SQL: CTEs, LAG and cumulative revenue windows.
+- Docker packaging and additional unit tests.
+
+```bash
+python etl.py data/sample_transactions.csv --database segmentiq.db
+docker build -t segmentiq .
+docker run --rm -p 8501:8501 segmentiq
+```
+
+The SQL file sql/advanced_kpis.sql runs against the SQLite warehouse. The Streamlit app still reads CSV directly; the warehouse is a separate CLI workflow. PostgreSQL, Airflow and native Power BI integration are not implemented. Synthetic data remains the default; use an anonymized real dataset for meaningful validation. New features require CI and live deployment verification.
