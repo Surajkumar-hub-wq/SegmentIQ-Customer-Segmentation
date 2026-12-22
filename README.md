@@ -1,16 +1,90 @@
-# SegmentIQ 2.0 — Customer Intelligence & Predictive Analytics
+# SegmentIQ — Customer Intelligence & Predictive Analytics
 
-An end-to-end Python analytics project for customer segmentation and decision support. The current source uses **Python, Streamlit, Pandas, NumPy and scikit-learn**. No hand-written JavaScript or frontend build is required.
+**An end-to-end customer analytics portfolio project by Suraj Kumar.**
 
-## Live demo
+Turn transaction-level sales data into interpretable customer segments, retention insights and actionable campaign scenarios. SegmentIQ combines a Streamlit dashboard, Python machine learning and separate SQL/ETL workflows.
 
-**Python version:** ready for Streamlit Community Cloud deployment. Run it locally using the steps below. The previous [public dashboard prototype](https://segmentiq-suraj-customer-analytics.cocoaaloha512.chatgpt.site) remains accessible without login while the Python dashboard awaits its own deployment. That prototype is not the Python version.
+[**Launch interactive dashboard ↗**](https://segmentiq-customer-segmentation-yu55.onrender.com/) · [Browse source code](https://github.com/Surajkumar-hub-wq/SegmentIQ-Customer-Segmentation) · [Python test history](https://github.com/Surajkumar-hub-wq/SegmentIQ-Customer-Segmentation/actions)
+
+![Python tests](https://github.com/Surajkumar-hub-wq/SegmentIQ-Customer-Segmentation/actions/workflows/test.yml/badge.svg)
+
+**Stack:** Python · Pandas · NumPy · scikit-learn · Streamlit · SQL · SQLite · Docker
+
+## Business problem
+
+Retail and e-commerce teams need to understand which customers drive sales, which are becoming inactive, and where to prioritize marketing experiments. SegmentIQ transforms transactions into customer-level profiles so analysts can investigate these questions without manually constructing spreadsheets.
+
+## Demo at a glance
+
+The public Render dashboard includes a **synthetic dataset** of 1,200 customers and 6,704 transaction rows. The default RFM overview and Data studio were checked on the hosted dashboard on 22 December 2026.
+
+| Metric | Synthetic demo result |
+| --- | ---: |
+| Customers | 1,200 |
+| Valid transaction rows | 6,704 |
+| Gross positive sales | ₹10,062,351.58 |
+| Average order value (rounded) | ₹1,501 |
+| Repeat purchase rate | 94.3% |
+
+In the default RFM view, 267 Champions generate approximately 50.9% of gross sales, while 179 At risk customers represent a useful audience for a win-back experiment. These are illustrative findings from synthetic data, not actual client revenue, campaign outcomes or business impact.
+
+### Try the dashboard
+
+1. Open the [live demo](https://segmentiq-customer-segmentation-yu55.onrender.com/) and start with **Overview**.
+2. Inspect the business KPIs, segment distribution and revenue trend. Explore date and region controls.
+3. Switch to **Segments**, then select RFM scoring or K-means clustering.
+4. Use **Customer explorer** to inspect customer histories and export filtered profiles.
+5. Explore **Retention**, **ML laboratory** and **Predictive analytics** for cohort, clustering and temporal prediction workflows.
+6. In **Data studio**, download the included sample CSV or upload your own anonymized dataset.
+
+The hosted app may take a little time to respond after inactivity.
+
+## Product capabilities
+
+| Workspace | Implementation |
+| --- | --- |
+| Overview | Customer count, gross sales, AOV, repeat rate, revenue trends and segment comparison |
+| Segments | Six rule-based RFM segments or configurable K-means clusters; suggested actions |
+| Customer explorer | Search, sorting, customer drill-down and CSV export |
+| Campaign planner | Editable conversion, order value and contact-cost assumptions for what-if analysis |
+| Data studio | CSV validation, quality report, sample data and exports |
+| Retention | Monthly first-observed purchase cohorts |
+| ML laboratory | K-means, hierarchical clustering and DBSCAN comparison; silhouette, coverage, inertia and PCA |
+| Predictive analytics | 30/60/90-day inactivity classification and future gross-sales estimation using random forests |
+| Methodology | Scoring, transformation and interpretation notes |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Transaction CSV] --> B[Validation and normalization]
+    B --> C[Customer RFM aggregation]
+    C --> D[RFM scoring or K-means]
+    D --> E[Streamlit analytics]
+    B --> F[Cohort and temporal analytics]
+    F --> E
+    E --> G[CSV exports]
+    A --> H[Separate batch ETL]
+    H --> I[SQLite warehouse]
+    I --> J[SQL KPI queries]
+```
+
+The live app reads CSV data directly. The SQLite warehouse is a separate CLI workflow, not the storage backend for the dashboard.
+
+### Methods
+
+- **RFM:** recency is days since last purchase relative to the selected end date plus one day; frequency counts distinct orders; monetary value sums positive sales. Tie-aware percentile scores drive six interpretable segment rules.
+- **Clustering:** log-transform and standardize RFM features, then fit reproducible K-means. The ML laboratory compares additional algorithms and provides diagnostic metrics and PCA.
+- **Prediction:** construct chronological customer snapshots and evaluate random forest classification/regression on a later holdout. Report ROC AUC, average precision and revenue MAE versus a median baseline. Predictions require sufficient historical and outcome coverage.
+- **Engineering:** transactional SQLite ingestion with SHA-256 batch replay protection, indexed customer/date queries and SQL CTEs/window functions.
 
 ## Run locally
 
 Python 3.12 recommended. From the repository root:
 
 ```bash
+git clone https://github.com/Surajkumar-hub-wq/SegmentIQ-Customer-Segmentation.git
+cd SegmentIQ-Customer-Segmentation
 python -m venv .venv
 # Windows: .venv\Scripts\activate
 # macOS/Linux: source .venv/bin/activate
@@ -18,63 +92,67 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the URL Streamlit prints (usually http://localhost:8501).
+Open the local URL printed by Streamlit (typically http://localhost:8501).
 
-## What it does
+### Data contract
 
-- Validates uploaded CSVs and reports excluded invalid and nonpositive transactions.
-- Computes RFM metrics using Pandas and tie-aware 1–5 percentile scoring.
-- Fits reproducible scikit-learn K-means with log transformations, standardization and silhouette diagnostics.
-- Visualizes revenue trends, customer segments, recency and spend, and repeat rates.
-- Provides region/date filters, per-customer drill-down, CSV export and a campaign what-if planner.
-- Includes 1,200 synthetic customers with 6,704 transaction rows and a SQL reference implementation.
+Required columns: `customer_id`, `order_id`, `date`, and `amount` (or `quantity` + `unit_price`). Optional: `region`, `category`. Use ISO dates and anonymized data.
 
-## Architecture
+### SQL and ETL
 
-```
-app.py                     # Streamlit UI and interaction
-segmentation.py            # Python data validation, RFM, clustering, metrics
-data/sample_transactions.csv
-sql/rfm.sql                # SQLite reference query
-tests/test_segmentation.py # Analytics tests
-tests/test_dashboard.py    # Streamlit AppTest UI navigation
-.streamlit/config.toml
-.github/workflows/test.yml # CI workflow
-requirements.txt
+```bash
+python etl.py data/sample_transactions.csv --database segmentiq.db
 ```
 
-## Automated testing
+Run [sql/advanced_kpis.sql](sql/advanced_kpis.sql) against the generated SQLite database for monthly revenue, previous-observed-month growth and cumulative sales. [sql/rfm.sql](sql/rfm.sql) provides a separate SQL reference query.
+
+### Docker
+
+```bash
+docker build -t segmentiq .
+docker run --rm -p 8501:8501 segmentiq
+```
+
+## Repository guide
+
+| Path | Purpose |
+| --- | --- |
+| [app.py](app.py) | Streamlit workspace and visualizations |
+| [segmentation.py](segmentation.py) | Validation, RFM, clustering and summaries |
+| [advanced_analytics.py](advanced_analytics.py) | Retention, model benchmark and forecasting |
+| [data/sample_transactions.csv](data/sample_transactions.csv) | Synthetic demo transactions |
+| [etl.py](etl.py) · [sql/](sql/) | SQLite batch ingestion and SQL |
+| [warehouse/](warehouse/) · [dags/](dags/) · [bi/](bi/) | Optional PostgreSQL, Airflow and DAX integration examples |
+| [tests/](tests/) | Unit and Streamlit navigation tests |
+| [.github/workflows/test.yml](.github/workflows/test.yml) | GitHub Actions test workflow |
+| [Dockerfile](Dockerfile) | Container packaging |
+
+### Optional warehouse and BI extensions
+
+The repository includes a PostgreSQL dimensional schema/loader, an Airflow 3 daily DAG and six Power BI DAX measure definitions. These are implementation examples, not a verified deployed integration. No native Power BI PBIX report is supplied.
+
+Install `requirements-warehouse.txt`, configure `DATABASE_URL` and run `python -m warehouse.load_postgres data/sample_transactions.csv`. For Airflow, mount the repository on workers, install the warehouse dependencies, configure `DATABASE_URL` and `SEGMENTIQ_SOURCE`; the DAG schedules daily at 02:00 UTC.
+
+## Testing and verification
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## Host Python app
+Tests cover sample reconciliation, data quality, distinct orders, RFM and K-means, CSV formula escaping, core dashboard navigation, cohort calculation and temporal feature/label separation. GitHub Actions runs the suite on pushes and pull requests. Review the test badge and [workflow history](https://github.com/Surajkumar-hub-wq/SegmentIQ-Customer-Segmentation/actions) for the latest status.
 
-Deploy this repository on a Python-capable host, e.g. Streamlit Community Cloud. Select the main branch and entrypoint `app.py`. Install dependencies from `requirements.txt`. Configure the resulting app's public access and verify it in a signed-out session before sharing its URL.
+## Limitations and responsible use
 
-## Data contract and limitations
+- Synthetic data demonstrates the workflow; it does not validate real-world business effectiveness.
+- Returns and nonpositive amounts are excluded; sales are gross positive values in INR, not net revenue or profit.
+- RFM scores are relative to filtered data, and cohorts reflect first observed purchase, not necessarily first lifetime purchase.
+- Inactivity means no purchase within the forecast horizon, not permanent churn. Forecast gross sales are not customer lifetime value. Campaign scenarios use assumptions, not trained conversion predictions.
+- Uploaded CSV data is sent to the running server for analysis; the app does not persist uploads to a database. Do not upload confidential customer records.
+- Batch replay protection prevents loading the identical file twice, not overlapping transactions across distinct files.
+- The PostgreSQL, Airflow and Power BI examples require separate runtime configuration and validation.
 
-CSV requires customer_id, order_id, date and amount (or quantity + unit_price), with optional region and category. Positive sales only; returns/refunds are excluded. Frequency counts distinct orders for each customer and monetary is gross positive sales. All values are interpreted as INR; no FX conversion. Uploaded data is sent to the running Streamlit server for analysis; the app does not save uploads to a database. Use anonymized sample data, not confidential personal/customer information. Clusters are descriptive. Predictive analytics separately estimates inactivity and future gross sales over a fixed horizon, not permanent churn or lifetime value. Campaign estimates use editable assumptions, not trained conversion models, and are not profit forecasts.
+## Author
 
-Built as a portfolio project by Suraj Kumar.
+**Suraj Kumar** · Applied AI & Data Science portfolio · IIT Jodhpur
 
-## Advanced analytics and engineering
-
-- Retention: monthly first-observed-purchase cohorts, with unobserved future cells left blank.
-- ML laboratory: K-means elbow diagnostics, hierarchical clustering, DBSCAN, silhouette, coverage and PCA projection.
-- Predictive analytics: random forest inactivity classification and gross-sales regression with chronological holdout, ROC AUC, average precision and MAE against a median baseline.
-- Batch warehouse: transactional SQLite ingestion, SHA-256 batch replay protection and indexed customer/date queries. Overlapping different files are not deduplicated; use disjoint batches.
-- Advanced SQL: CTEs, LAG and cumulative revenue windows.
-- Docker packaging and additional unit tests.
-
-```bash
-python etl.py data/sample_transactions.csv --database segmentiq.db
-docker build -t segmentiq .
-docker run --rm -p 8501:8501 segmentiq
-```
-
-The SQL file sql/advanced_kpis.sql runs against the SQLite warehouse. The Streamlit app still reads CSV directly; the warehouse is a separate CLI workflow. Optional PostgreSQL loader, Airflow DAG and DAX measure definitions are included; runtime integration and native Power BI report are not verified. Synthetic data remains the default; use an anonymized real dataset for meaningful validation. New features require CI and live deployment verification.
-
-### PostgreSQL and orchestration
-Install requirements-warehouse.txt, set DATABASE_URL to your PostgreSQL connection string and run python -m warehouse.load_postgres data/sample_transactions.csv. The loader initializes a dimensional schema and uses atomic batch replay protection. Airflow 3 workers need the repository on PYTHONPATH, warehouse dependencies, DATABASE_URL and SEGMENTIQ_SOURCE configured. The DAG runs daily at 02:00 UTC. Power BI users can import the warehouse tables and apply bi/measures.dax; no PBIX file is supplied.
+[GitHub profile](https://github.com/Surajkumar-hub-wq) · [Live project](https://segmentiq-customer-segmentation-yu55.onrender.com/)
