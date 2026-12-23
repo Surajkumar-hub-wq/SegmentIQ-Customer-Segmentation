@@ -1,0 +1,64 @@
+{
+  "dataset": "UCI Online Retail",
+  "doi": "10.24432/C5BW33",
+  "currency": "GBP",
+  "workbook_sha256": "43465a06f2ccf7c8b5bd2892bc7defb52f97487934fe93b16ae4c3936424676d",
+  "input_rows": 541909,
+  "eligible_before_validation": 528479,
+  "quality": {
+    "input_rows": 528479,
+    "valid_rows": 397267,
+    "invalid_rows": 131212,
+    "nonpositive_rows": 0
+  },
+  "first_date": "2010-12-01",
+  "last_date": "2011-12-08",
+  "summary": {
+    "customers": 4337,
+    "orders": 18491,
+    "revenue": 8727058.624,
+    "aov": 471.96250197393323,
+    "repeat_rate": 0.6555222504035048
+  },
+  "kmeans_k4_silhouette": 0.3361584174486943,
+  "pandas": "2.2.3",
+  "sklearn": "1.8.0",
+  "temporal_results": [
+    {
+      "horizon_days": 30,
+      "train_cutoff": "2011-10-09",
+      "test_cutoff": "2011-11-08",
+      "train_customers": 3721,
+      "test_customers": 4067,
+      "ROC AUC": 0.7070424735884717,
+      "Average precision": 0.7929437762295908,
+      "Inactive prevalence": 0.6587164986476518,
+      "Revenue MAE": 253.84970337152265,
+      "Baseline MAE": 265.05166215883946
+    },
+    {
+      "horizon_days": 60,
+      "train_cutoff": "2011-08-10",
+      "test_cutoff": "2011-10-09",
+      "train_customers": 3211,
+      "test_customers": 3721,
+      "ROC AUC": 0.7201516567384832,
+      "Average precision": 0.689261920962233,
+      "Inactive prevalence": 0.5189465197527546,
+      "Revenue MAE": 440.6884472836139,
+      "Baseline MAE": 506.6550524052674
+    },
+    {
+      "horizon_days": 90,
+      "train_cutoff": "2011-06-11",
+      "test_cutoff": "2011-09-09",
+      "train_customers": 2811,
+      "test_customers": 3370,
+      "ROC AUC": 0.719993470927491,
+      "Average precision": 0.599598214969056,
+      "Inactive prevalence": 0.43056379821958457,
+      "Revenue MAE": 625.3007018904871,
+      "Baseline MAE": 791.9765225519288
+    }
+  ]
+}
