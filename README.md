@@ -165,9 +165,28 @@ for horizon in (30, 60, 90):
     print(horizon, metrics)
 ```
 
+## Real-world validation: UCI Online Retail
+
+The same RFM and temporal random-forest engine was evaluated on the public [Online Retail dataset](https://archive.ics.uci.edu/dataset/352/online%2Bretail) (Chen, 2015; DOI [10.24432/C5BW33](https://doi.org/10.24432/C5BW33), CC BY 4.0). This is an independent real UK retailer dataset, not the live demo or client work.
+
+- 541,909 original invoice lines; 397,267 valid positive purchase lines from 4,337 identified customers, 18,491 distinct customer-order combinations.
+- Excluded cancellations, nonpositive quantity/price, missing/invalid customer or transaction information, and the final potentially incomplete day. Exact duplicate lines are retained because no unique line ID is provided.
+- Gross positive sales £8,727,058.62; repeat purchase rate 65.55%; K-means (k=4) sample silhouette 0.336.
+- Observed period 2010-12-01 to 2011-12-08; GBP throughout this offline benchmark.
+
+| Days | Holdout customers | ROC AUC | Average precision | Inactive prevalence | Revenue MAE | Median baseline MAE |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 30 | 4,067 | 0.707 | 0.793 | 65.9% | £253.85 | £265.05 |
+| 60 | 3,721 | 0.720 | 0.689 | 51.9% | £440.69 | £506.66 |
+| 90 | 3,370 | 0.720 | 0.600 | 43.1% | £625.30 | £791.98 |
+
+Revenue MAE beats the training median baseline at all three horizons. Inactivity discrimination is moderate, not near-perfect; customers may overlap across train/test dates. A single historical retailer and one temporal holdout per horizon cannot establish broad generalization or causal marketing impact. No model was deployed on this external dataset. The Streamlit demo remains synthetic.
+
+Reproduce: `pip install -r requirements.txt openpyxl==3.1.5`, then `python benchmark_online_retail.py`. Source download is ~23 MB. See [successful CI run](https://github.com/Surajkumar-hub-wq/SegmentIQ-Customer-Segmentation/actions/runs/51249608738), [recorded JSON](docs/online-retail-benchmark.json), and the [benchmark script](benchmark_online_retail.py). Original dataset attribution: Daqing Chen (2015), UCI Machine Learning Repository, CC BY 4.0.
+
 ## Limitations and responsible use
 
-- Synthetic data demonstrates the workflow; it does not validate real-world business effectiveness.
+- The synthetic dashboard and separate historical UCI validation demonstrate the workflow; neither establishes real-world causal business impact or production effectiveness.
 - Returns and nonpositive amounts are excluded; sales are gross positive values in INR, not net revenue or profit.
 - RFM scores are relative to filtered data, and cohorts reflect first observed purchase, not necessarily first lifetime purchase.
 - Inactivity means no purchase within the forecast horizon, not permanent churn. Forecast gross sales are not customer lifetime value. Campaign scenarios use assumptions, not trained conversion predictions.
