@@ -1,0 +1,26 @@
+name: Real-world retail benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - benchmark_online_retail.py
+      - .github/workflows/retail-benchmark.yml
+      - advanced_analytics.py
+      - segmentation.py
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas==2.2.3 numpy==2.3.5 scikit-learn==1.8.0 openpyxl==3.1.5
+      - run: python benchmark_online_retail.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: online-retail-benchmark
+          path: online-retail-benchmark.json
